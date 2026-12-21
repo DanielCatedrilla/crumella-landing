@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Pin the workspace root: an unrelated package.json/lockfile in the parent
+  // folder (C:\Users\User\) was making Turbopack infer that as the root
+  // instead of this project, causing stale/incorrect dev builds.
+  turbopack: {
+    root: __dirname,
+  },
   images: {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2560, 3840],
     qualities: [75, 85, 90],
