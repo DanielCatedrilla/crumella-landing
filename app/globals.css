@@ -30,3 +30,138 @@ video {
   width: 100vw;
   object-fit: cover;
 }
+
+/* ===================================================================
+   Splash loader ("The Bite"). Component: components/SplashLoader.tsx
+   data-splash on <html> is set before paint by an inline script in
+   app/layout.tsx: "on" = show, anything else (or no JS) = hidden.
+   =================================================================== */
+:root {
+  --splash-sky: #9fd9f0;
+  --splash-card-blue: #9bbfd6;
+  --splash-black: #0a0a0a;
+  --splash-dough: #d9a066;
+  --splash-dough-edge: #b9773b;
+  --splash-interior: #ebc58b;
+  --splash-chocolate: #3a2216;
+  --splash-speckle: #7a4b22;
+  --splash-shadow: #86c7e0;
+  --splash-wave-back: #cfeaf6;
+  --splash-crumb: #8a5a2b;
+  --splash-choc-highlight: #9a6b4a;
+  /* The site renders on white (html/body/main are bg-white). */
+  --splash-milk: #ffffff;
+}
+
+html:not([data-splash="on"]) .splash { display: none; }
+html[data-splash="on"] body { overflow: hidden; }
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--splash-black);
+  contain: strict;
+}
+.splash-scr {
+  position: absolute;
+  inset: 0;
+  background: var(--splash-sky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.splash-art { width: 170px; height: 145px; overflow: visible; }
+.splash-logo {
+  margin-top: 6px;
+  clip-path: inset(0 100% 0 0);
+  transform: translateY(6px);
+  line-height: 0;
+}
+.splash-logo img { width: 168px; height: auto; display: block; }
+.splash-tag { font-size: 12px; opacity: 0; margin-top: 8px; letter-spacing: 0.4px; font-family: var(--font-sans, system-ui), system-ui, sans-serif; }
+.splash-prog {
+  position: absolute; bottom: 34px; left: 50%; width: 120px; height: 3px; margin-left: -60px;
+  border-radius: 2px; background: rgba(10, 10, 10, 0.15); overflow: hidden;
+}
+.splash-prog i { display: block; height: 100%; background: var(--splash-black); transform-origin: left; transform: scaleX(0); }
+
+.splash-milk { position: absolute; inset: 0; overflow: hidden; }
+.splash-rise {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 60px);
+  display: flex; flex-direction: column; transform: translateY(100%); will-change: transform;
+}
+.splash-wv { height: 40px; overflow: hidden; flex: none; }
+.splash-wv svg { display: block; width: 760px; height: 40px; }
+.splash-bd { flex: 1; }
+.splash-r1 .splash-bd { background: var(--splash-wave-back); }
+.splash-r1 path { fill: var(--splash-wave-back); }
+.splash-r2 .splash-bd { background: var(--splash-milk); }
+.splash-r2 path { fill: var(--splash-milk); }
+
+/* cookie art */
+.sp-shadow { fill: var(--splash-shadow); opacity: 0; }
+.sp-thick { fill: var(--splash-dough-edge); stroke: var(--splash-black); stroke-width: 2.5; stroke-linejoin: round; opacity: 0; }
+.sp-fill { fill: var(--splash-dough); opacity: 0; }
+.sp-deco { opacity: 0; }
+.sp-hl { fill: none; stroke: var(--splash-interior); stroke-width: 2.4; stroke-linecap: round; opacity: 0.7; }
+.sp-crack { fill: none; stroke: var(--splash-speckle); stroke-width: 1.2; stroke-linecap: round; opacity: 0.65; }
+.sp-spk { fill: var(--splash-speckle); opacity: 0.4; }
+.sp-spk.light { fill: #f0cf9a; opacity: 0.7; }
+.sp-out { fill: none; stroke: var(--splash-black); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sp-chip { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+.sp-chunk { fill: var(--splash-chocolate); stroke: var(--splash-chocolate); stroke-width: 1; stroke-linejoin: round; }
+.sp-chunk-hl { fill: none; stroke: var(--splash-choc-highlight); stroke-width: 1; stroke-linecap: round; opacity: 0.9; }
+.sp-bite { transform-origin: 136px 64px; transform: scale(0); }
+.sp-bite-edge { fill: var(--splash-black); }
+.sp-bite-in { fill: var(--splash-interior); }
+.sp-bite-bg { fill: var(--splash-sky); }
+.sp-crumbs { fill: var(--splash-crumb); }
+.sp-crumb { opacity: 0; }
+
+/* timeline (seconds from mount; matches the prototype) */
+.splash .sp-out { animation: sp-draw 0.9s ease-out forwards; }
+.splash .sp-thick, .splash .sp-fill { animation: sp-fadein 0.3s 0.6s forwards; }
+.splash .sp-shadow, .splash .sp-deco { animation: sp-fadein 0.35s 0.75s forwards; }
+.splash .sp-chip { animation: sp-chipin 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) forwards; }
+.splash .sp-bite { animation: sp-bitein 0.4s 1.6s cubic-bezier(0.3, 1.5, 0.5, 1) forwards; }
+.splash .sp-crumb { animation: sp-crumb 0.7s 1.75s ease-in forwards; }
+.splash .splash-logo { animation: sp-reveal 0.8s 1.9s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.splash .splash-tag { animation: sp-fadein 0.4s 2.5s forwards; }
+.splash .splash-prog i { animation: sp-fillbar 2.6s linear forwards; }
+.splash .splash-r1 svg { animation: sp-slide 2.2s linear infinite reverse; }
+.splash .splash-r2 svg { animation: sp-slide 1.5s linear infinite; }
+/* milk starts when the component says the page is ready (class .milk-go) */
+.splash.milk-go .splash-r1 { animation: sp-rise 1.25s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.splash.milk-go .splash-r2 { animation: sp-rise 1.25s 0.17s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.splash.milk-covered .splash-scr { visibility: hidden; }
+.splash.milk-covered .splash-milk { animation: sp-mfade 0.35s forwards; }
+
+@keyframes sp-draw { to { stroke-dashoffset: 0; } }
+@keyframes sp-fadein { to { opacity: 1; } }
+@keyframes sp-chipin { to { transform: scale(1); } }
+@keyframes sp-bitein { to { transform: scale(1); } }
+@keyframes sp-crumb { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(46px); } }
+@keyframes sp-reveal { to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes sp-fillbar { to { transform: scaleX(1); } }
+@keyframes sp-rise { to { transform: translateY(-12%); } }
+@keyframes sp-slide { from { transform: translateX(0); } to { transform: translateX(-380px); } }
+@keyframes sp-mfade { to { opacity: 0; } }
+@keyframes sp-overlay-out { to { opacity: 0; } }
+
+/* short landscape phones */
+@media (max-height: 430px) {
+  .splash-art { width: 110px; height: 94px; }
+  .splash-logo img { width: 130px; }
+  .splash-prog { bottom: 14px; }
+}
+
+/* reduced motion: logo fades in for 300ms, then the overlay fades out */
+@media (prefers-reduced-motion: reduce) {
+  .splash .splash-art, .splash .splash-tag, .splash .splash-prog, .splash .splash-milk { display: none; }
+  .splash .splash-logo { clip-path: none; transform: none; opacity: 0; animation: sp-fadein 0.3s forwards; }
+}
+.splash.splash-out { animation: sp-overlay-out 0.3s forwards; }
