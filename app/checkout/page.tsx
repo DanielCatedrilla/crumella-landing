@@ -18,6 +18,9 @@ const STORE_LOCATION = { lat: 10.7819, lng: 122.5438 }; // Store coordinates (GT
 const CLOSURE_START = new Date(2026, 10, 6);
 const CLOSURE_END = new Date(2026, 10, 7);
 
+// Delivery and pickup dates are offered only up to and including January 1, 2027.
+const LAST_DELIVERY_DATE = new Date(2027, 0, 1);
+
 const generateTrackingCode = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let randomPart = '';
@@ -183,6 +186,12 @@ export default function CheckoutPage() {
       // No delivery team Nov 6–7, 2026 — back to normal Nov 8, 2026
       const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       if (dateOnly >= CLOSURE_START && dateOnly <= CLOSURE_END) isValid = false;
+
+      // Closed: December 26, 2026 (delivery and pickup)
+      if (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 26) isValid = false;
+
+      // Nothing is offered after the last delivery/pickup date
+      if (dateOnly > LAST_DELIVERY_DATE) isValid = false;
 
       // Cutoff logic: Orders close at 10 PM (22:00) the day before
       if (isValid) {
@@ -418,6 +427,9 @@ export default function CheckoutPage() {
                     {formData.orderType === "delivery" && "Available: Monday – Saturday"}
                     {formData.orderType === "pickup" && formData.pickupLocation === "Robinsons Place Jaro" && "Available: Tuesdays, Thursdays"}
                     {formData.orderType === "pickup" && formData.pickupLocation === "SM City Iloilo" && "Available: Saturdays"}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1 ml-1 font-medium">
+                    Delivery and pickup dates are available until January 1, 2027.
                   </p>
                   {showClosureNotice && (
                     <p className="text-xs text-red-500 mt-1 ml-1 font-semibold">
