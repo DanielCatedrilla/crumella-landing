@@ -10,13 +10,13 @@ import { COOKIE_PATH, SPECKLES, WAVE_PATH } from "./splash/cookieGeometry";
  * app/globals.css does the showing/hiding so there is no flash either way).
  *
  * Timeline (seconds): cookie draws 0-0.9, chunks 1.0-1.6, bite 1.6, logo
- * wipe 1.9, tagline 2.5, milk rises from SEQUENCE_END once the page is ready
+ * wipe 1.9, tagline 2.5, milk sweeps up and off the top from SEQUENCE_END once the page is ready
  * (load + fonts), never later than MAX_MS.
  */
 const SEQUENCE_END_MS = 2650; // milk never starts before the animation has told its story (>= 1.8s minimum)
 const MAX_MS = 4000; // milk is forced to start by here, ready or not
-const MILK_COVER_MS = 1420; // rise 1.25s + 0.17s offset for the front wave
-const MILK_FADE_MS = 350;
+const MILK_COVER_MS = 1250; // front wave (0.17s late) is mid-sweep: the screen is fully covered, hide the sky
+const MILK_DONE_MS = 2300; // front wave has left the top (0.17s + 2.1s sweep)
 const REDUCED_MS = 700;
 const SEEN_KEY = "crumella_splash_seen";
 
@@ -81,10 +81,8 @@ export default function SplashLoader() {
         return;
       }
       root.classList.add("milk-go");
-      later(() => {
-        root.classList.add("milk-covered");
-        later(finish, MILK_FADE_MS);
-      }, MILK_COVER_MS);
+      later(() => root.classList.add("milk-covered"), MILK_COVER_MS);
+      later(finish, MILK_DONE_MS);
     };
 
     const earliest = reduced ? REDUCED_MS : SEQUENCE_END_MS;

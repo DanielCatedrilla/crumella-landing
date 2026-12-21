@@ -89,10 +89,13 @@ html[data-splash="on"] body { overflow: hidden; }
 }
 .splash-prog i { display: block; height: 100%; background: var(--splash-black); transform-origin: left; transform: scaleX(0); }
 
+.splash { --sp-h: 100vh; }
+@supports (height: 100dvh) { .splash { --sp-h: 100dvh; } }
 .splash-milk { position: absolute; inset: 0; overflow: hidden; }
 .splash-rise {
-  position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 60px);
-  display: flex; flex-direction: column; transform: translateY(100%); will-change: transform;
+  /* Taller than the screen so it can cover everything, then keep going off the top. */
+  position: absolute; left: 0; right: 0; top: 0; height: calc(200% + 60px);
+  display: flex; flex-direction: column; transform: translateY(var(--sp-h)); will-change: transform;
 }
 .splash-wv { height: 40px; overflow: hidden; flex: none; }
 .splash-wv svg { display: block; width: 760px; height: 40px; }
@@ -134,11 +137,12 @@ html[data-splash="on"] body { overflow: hidden; }
 .splash .splash-prog i { animation: sp-fillbar 2.6s linear forwards; }
 .splash .splash-r1 svg { animation: sp-slide 2.2s linear infinite reverse; }
 .splash .splash-r2 svg { animation: sp-slide 1.5s linear infinite; }
-/* milk starts when the component says the page is ready (class .milk-go) */
-.splash.milk-go .splash-r1 { animation: sp-rise 1.25s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-.splash.milk-go .splash-r2 { animation: sp-rise 1.25s 0.17s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+/* milk starts when the component says the page is ready (class .milk-go).
+   It sweeps all the way up and off the top; the sky layer is hidden while the
+   milk covers the screen (.milk-covered), so the site is revealed as it lifts. */
+.splash.milk-go .splash-r1 { animation: sp-rise 2.1s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.splash.milk-go .splash-r2 { animation: sp-rise 2.1s 0.17s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
 .splash.milk-covered .splash-scr { visibility: hidden; }
-.splash.milk-covered .splash-milk { animation: sp-mfade 0.35s forwards; }
 
 @keyframes sp-draw { to { stroke-dashoffset: 0; } }
 @keyframes sp-fadein { to { opacity: 1; } }
@@ -147,9 +151,8 @@ html[data-splash="on"] body { overflow: hidden; }
 @keyframes sp-crumb { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(46px); } }
 @keyframes sp-reveal { to { clip-path: inset(0 0 0 0); transform: none; } }
 @keyframes sp-fillbar { to { transform: scaleX(1); } }
-@keyframes sp-rise { to { transform: translateY(-12%); } }
+@keyframes sp-rise { to { transform: translateY(-100%); } }
 @keyframes sp-slide { from { transform: translateX(0); } to { transform: translateX(-380px); } }
-@keyframes sp-mfade { to { opacity: 0; } }
 @keyframes sp-overlay-out { to { opacity: 0; } }
 
 /* short landscape phones */
