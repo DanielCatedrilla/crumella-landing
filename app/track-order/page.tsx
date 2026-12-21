@@ -228,7 +228,7 @@ export default function TrackOrderPage() {
                <ul className="space-y-3">
                  {order.items?.map((item: any, idx: number) => (
                    <li key={idx} className="text-lg font-bold text-gray-900 flex justify-between items-center bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                     <span>{item.name}</span>
+                     <span>{item.name}{item.isPromo && <span className="ml-2 text-[10px] font-black uppercase tracking-wider bg-green-100 text-green-700 px-2 py-1 rounded-md align-middle">Free Gift</span>}</span>
                      <span className="bg-white px-4 py-1 rounded-xl shadow-sm text-sm font-black border border-gray-100">x{item.quantity}</span>
                    </li>
                  ))}

@@ -2,7 +2,12 @@ import { useRef, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ORDER_ITEMS, MENU_ITEMS } from './Menu';
-import { BsCart } from 'react-icons/bs';
+import { BsCart, BsGiftFill } from 'react-icons/bs';
+import { AnimatePresence, motion } from 'framer-motion';
+import PromoProgress from './PromoProgress';
+import { getPromoState, PROMO } from './promo';
+
+const PROMO_LABEL = PROMO.name;
 
 const PREMIUM_BUNDLE_ID = 9;
 
@@ -41,6 +46,7 @@ export default function CartSidePanel({
   onProceedToCheckout,
   redeemedItemIds,
 }: CartSidePanelProps) {
+  const promo = getPromoState(cart);
   const prevCartRef = useRef<{ [key: number]: number }>({});
   const prevTotalRef = useRef(totalItems);
   const [justAddedIds, setJustAddedIds] = useState<Set<number>>(new Set());
@@ -171,6 +177,12 @@ export default function CartSidePanel({
         </div>
 
         {/* Cart Items */}
+        {totalItems > 0 && (
+          <div className="shrink-0 border-b border-gray-100 bg-white px-4 py-3">
+            <PromoProgress cart={cart} />
+          </div>
+        )}
+
         {totalItems > 0 ? (
           <div className="grow overflow-y-auto p-6 space-y-4">
             {displayItems.map((item) => {
@@ -252,6 +264,35 @@ export default function CartSidePanel({
                 </div>
               );
             })}
+
+            <AnimatePresence initial={false}>
+              {promo.freeItems.map((free) => (
+                <motion.div
+                  key={free.id}
+                  layout
+                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                  className="relative flex items-center gap-4 overflow-hidden rounded-2xl border-2 border-black bg-[#a7dff4]/30 p-3"
+                >
+                  <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white shrink-0">
+                    <Image src={free.src} alt={free.name} fill className="object-cover" />
+                  </div>
+                  <div className="grow min-w-0">
+                    <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-black text-white mb-1">
+                      <BsGiftFill size={9} /> Free gift
+                    </span>
+                    <p className="font-bold text-black leading-tight">{free.name}</p>
+                    <p className="text-[11px] text-gray-500">{PROMO_LABEL}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-black text-black">FREE</p>
+                    <p className="text-[11px] font-bold text-gray-500">x{free.quantity}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         ) : (
           <div className="grow flex flex-col items-center justify-center text-center p-6 text-gray-400">

@@ -11,6 +11,10 @@ import { BsCart } from "react-icons/bs";
 import { useRouter, useSearchParams } from "next/navigation";
 import CartSidePanel from "../../components/CartSidePanel";
 import Navbar from "../../components/Navbar";
+import PromoProgress from "../../components/PromoProgress";
+import PromoPopup from "../../components/PromoPopup";
+import { AnimatePresence, motion } from "framer-motion";
+import { isPromoActive } from "../../components/promo";
 
 function OrderContent() {
   useLivePrices(); // prices set by the Business Hub
@@ -22,6 +26,8 @@ function OrderContent() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Captured once: the ?openCart redirect (from redeeming points) is mid-checkout, so no popup then.
+  const [skipPromoPopup] = useState(() => searchParams.get('openCart') === 'true');
   
   // Load saved checkout details and cart on mount
   useEffect(() => {
@@ -185,7 +191,7 @@ function OrderContent() {
         <div className="max-w-[90rem] mx-auto">
           
           {/* LEFT COLUMN: Cookie Selection */}
-          <div className="space-y-6 pb-24">
+          <div className="space-y-6 pb-64">
             {categories.map((category) => (
               <div key={category} className="mb-10">
                 <h2 className="text-2xl font-bold mb-6 sticky top-0 bg-[#fffdf7] py-2 z-10 text-black">{category}</h2>
@@ -234,23 +240,40 @@ function OrderContent() {
 
     </main>
 
-    {/* Mobile Sticky Cart Button */}
-    {totalItems > 0 && !isCartOpen && (
-      <div className="fixed bottom-6 left-6 right-6 z-40 md:hidden animate-in slide-in-from-bottom-4 fade-in duration-300">
-        <button 
-          onClick={() => setIsCartOpen(true)}
-          className="w-full bg-black/60 backdrop-blur-xl text-white font-bold py-4 rounded-full shadow-2xl flex items-center justify-between px-6 hover:scale-[1.02] active:scale-95 transition-all border border-white/20"
+    {/* Floating bottom dock: promo progress (+ mobile cart button). Hidden while the cart is open;
+        the cart panel shows its own progress bar. */}
+    <AnimatePresence>
+      {!isCartOpen && (isPromoActive() || totalItems > 0) && (
+        <motion.div
+          key="dock"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 40, transition: { duration: 0.25 } }}
+          transition={{ type: "spring", stiffness: 260, damping: 28 }}
+          className="pointer-events-none fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl flex-col gap-3 md:bottom-6"
         >
-          <span className="flex items-center gap-2">
-            <BsCart size={20} />
-            View Cart
-          </span>
-          <span className="bg-[#a7dff4] text-black text-xs font-bold px-2 py-1 rounded-md">
-            {totalItems} {totalItems === 1 ? 'item' : 'items'} • ₱{itemsTotal.toFixed(2)}
-          </span>
-        </button>
-      </div>
-    )}
+          <div className="pointer-events-auto">
+            <PromoProgress cart={cart} />
+          </div>
+          {totalItems > 0 && (
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="pointer-events-auto w-full bg-black/70 backdrop-blur-xl text-white font-bold py-4 rounded-full shadow-2xl flex items-center justify-between px-6 hover:scale-[1.02] active:scale-95 transition-all border border-white/20 md:hidden"
+            >
+              <span className="flex items-center gap-2">
+                <BsCart size={20} />
+                View Cart
+              </span>
+              <span className="bg-[#a7dff4] text-black text-xs font-bold px-2 py-1 rounded-md">
+                {totalItems} {totalItems === 1 ? 'item' : 'items'} • ₱{itemsTotal.toFixed(2)}
+              </span>
+            </button>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+
+    <PromoPopup suppress={skipPromoPopup} />
 
     <CartSidePanel
       isOpen={isCartOpen}

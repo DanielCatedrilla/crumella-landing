@@ -56,7 +56,11 @@ export default function AdminPage() {
 
   useEffect(() => {
     const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) {
+        // Stale/revoked refresh token in localStorage: clear it so the admin just sees the login form.
+        await supabase.auth.signOut({ scope: 'local' });
+      }
       setIsAuthenticated(!!session);
       setAuthChecking(false);
     };
@@ -508,7 +512,7 @@ export default function AdminPage() {
             ${order.items.map((item: any) => `
               <div class="item">
                 <div class="qty">${item.quantity}</div>
-                <div class="name">${item.name}</div>
+                <div class="name">${item.name}${item.isPromo ? ' &mdash; FREE PROMO GIFT' : ''}</div>
               </div>
             `).join('')}
           </div>
@@ -783,6 +787,9 @@ export default function AdminPage() {
                             <li key={idx} className="text-sm">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-bold">{item.quantity}x</span> {item.name}
+                                {item.isPromo && (
+                                  <span className="text-[10px] font-black uppercase tracking-wider bg-green-100 text-green-700 border border-green-300 px-1.5 py-0.5 rounded">FREE PROMO</span>
+                                )}
                                 {hasBundles && (
                                   <button
                                     onClick={() => toggleBundle(key)}
@@ -1017,6 +1024,9 @@ export default function AdminPage() {
                       <li key={idx} className="text-sm text-gray-800">
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold">{item.quantity}x</span> {item.name}
+                          {item.isPromo && (
+                                  <span className="text-[10px] font-black uppercase tracking-wider bg-green-100 text-green-700 border border-green-300 px-1.5 py-0.5 rounded">FREE PROMO</span>
+                                )}
                           {hasBundles && (
                             <button
                               onClick={() => toggleBundle(key)}

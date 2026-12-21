@@ -407,7 +407,7 @@ export default function PaymentPage() {
                                     </span>
                                     {isRedeemed && (
                                         <span className="ml-2 text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-md bg-green-100 text-green-700">
-                                            Redeemed
+                                            {item.isPromo ? 'Free Gift' : 'Redeemed'}
                                         </span>
                                     )}
                                 </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ORDER_ITEMS } from "../../components/Menu";
 import { useLivePrices } from "../../components/livePrices";
+import { getPromoState, toOrderItems } from "../../components/promo";
 
 const LocationPicker = dynamic(() => import('../../components/LocationPicker'), { 
   ssr: false,
@@ -281,6 +282,9 @@ export default function CheckoutPage() {
             }
         });
 
+        // December promo: attach the free gifts (price 0, flagged so admin can see them)
+        orderItems.push(...toOrderItems(getPromoState(cart).freeItems));
+
         // Attach bundle configs for Premium Assorted Bundle so admin can see flavor lineups
         const premiumEntry = orderItems.find(i => i.id === 9);
         if (premiumEntry) {
@@ -494,6 +498,12 @@ export default function CheckoutPage() {
                     <span className="text-gray-500 font-medium">Subtotal ({totalItems} items)</span>
                     <span className="font-bold text-lg text-black">₱{itemsTotal.toFixed(2)}</span>
                   </div>
+                  {cart && getPromoState(cart).freeItems.map((f) => (
+                    <div key={f.id} className="flex justify-between items-center mb-3 animate-in fade-in slide-in-from-top-1">
+                      <span className="text-green-700 font-bold text-sm">{f.name} <span className="text-xs font-medium text-green-600">(December Promo)</span></span>
+                      <span className="font-black text-green-700">FREE</span>
+                    </div>
+                  ))}
                   {deliveryFee > 0 && (
                     <div className="flex justify-between items-center mb-3 animate-in fade-in slide-in-from-top-1">
                       <span className="text-gray-500 font-medium">

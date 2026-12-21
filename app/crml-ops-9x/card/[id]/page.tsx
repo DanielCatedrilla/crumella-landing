@@ -72,7 +72,11 @@ export default function AdminCardPage({ params }: { params: Promise<{ id: string
   // Check for admin authentication
   useEffect(() => {
     const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) {
+        // Stale/revoked refresh token in localStorage: clear it so the admin just sees the login form.
+        await supabase.auth.signOut({ scope: 'local' });
+      }
       setIsAuthenticated(!!session);
       if (!session) setLoading(false);
     };
