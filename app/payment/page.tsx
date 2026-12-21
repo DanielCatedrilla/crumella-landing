@@ -171,7 +171,8 @@ export default function PaymentPage() {
           // send them back to checkout, which recalculates from the menu.
           const code = errorCode(placeError);
           if (code === 'PRICE_CHANGED' || code === 'ITEM_UNAVAILABLE' ||
-              code === 'DELIVERY_CHANGED' || code === 'NO_PIN') {
+              code === 'DELIVERY_CHANGED' || code === 'NO_PIN' ||
+              code === 'BAD_PROMO' || code === 'PROMO_ENDED') {
             router.push('/checkout');
           }
           return;
