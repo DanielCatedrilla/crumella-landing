@@ -187,8 +187,8 @@ export default function CheckoutPage() {
       const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       if (dateOnly >= CLOSURE_START && dateOnly <= CLOSURE_END) isValid = false;
 
-      // Closed: December 26, 2026 (delivery and pickup)
-      if (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 26) isValid = false;
+      // Closed: December 25, 2026 (delivery and pickup)
+      if (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 25) isValid = false;
 
       // Nothing is offered after the last delivery/pickup date
       if (dateOnly > LAST_DELIVERY_DATE) isValid = false;
